@@ -2,23 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:books_learning_app/main.dart';
 
-Future<void> scrollToText(WidgetTester tester, String value) async {
-  final target = find.text(value);
-  for (var attempt = 0; attempt < 10 && target.evaluate().isEmpty; attempt++) {
-    await tester.drag(find.byType(ListView).first, const Offset(0, -420));
-    await tester.pumpAndSettle();
-  }
-  expect(target, findsWidgets);
-  await tester.ensureVisible(target.first);
-  await tester.pumpAndSettle();
-}
-
-Future<void> openQuiz(WidgetTester tester) async {
-  await scrollToText(tester, 'Тестҳо ва имтиҳонҳо');
-  await tester.tap(find.text('Тестҳо ва имтиҳонҳо').first);
-  await tester.pumpAndSettle();
-}
-
 void main() {
   testWidgets('BOOKS home displays brand and first library sections', (tester) async {
     await tester.pumpWidget(const BooksApp());
@@ -106,4 +89,36 @@ void main() {
     expect(find.text('1/251'), findsOneWidget);
     expect(find.byIcon(Icons.find_in_page), findsOneWidget);
   });
+  testWidgets('home only shows the two selected book collections', (tester) async {
+    await tester.pumpWidget(const BooksApp());
+    expect(find.text('Фарҳангшиносӣ'), findsWidgets);
+    expect(find.text('Python — аз асос то ООП'), findsWidgets);
+    expect(find.text('ДАРСҲОИ ИЛОВАГӢ'), findsNothing);
+    expect(find.text('Омӯзиши забонҳои барномасозӣ'), findsNothing);
+  });
+
+  testWidgets('quiz catalogue lets user select subject before starting', (tester) async {
+    await tester.pumpWidget(const BooksApp());
+    await tester.ensureVisible(find.text('Тестҳо ва имтиҳонҳо'));
+    await tester.tap(find.text('Тестҳо ва имтиҳонҳо'));
+    await tester.pumpAndSettle();
+    expect(find.text('Интихоби тест'), findsOneWidget);
+    expect(find.text('Python'), findsOneWidget);
+    expect(find.text('Фарҳангшиносӣ'), findsOneWidget);
+    expect(find.text('Оғози тест'), findsNothing);
+    await tester.tap(find.text('Python').first);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Танзими тест'), findsOneWidget);
+    expect(find.text('Оғози тест'), findsOneWidget);
+  });
+
+  testWidgets('Python OOP course contains expanded topics', (tester) async {
+    await tester.pumpWidget(const BooksApp());
+    await tester.tap(find.text('Python — аз асос то ООП').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Меросбарӣ (Inheritance)'), findsOneWidget);
+    expect(find.text('Полиморфизм'), findsOneWidget);
+    expect(find.text('Машқи ҷамъбастии ООП'), findsOneWidget);
+  });
+
 }
