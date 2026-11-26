@@ -26,7 +26,9 @@ void main() {
 
   testWidgets('custom books can be added, searched, and remain in the library', (tester) async {
     await tester.pumpWidget(const BooksApp());
-    await tester.tap(find.byIcon(Icons.add).first);
+    final addBookButton = find.byTooltip('Илова кардани китоб');
+    await tester.ensureVisible(addBookButton);
+    await tester.tap(addBookButton);
     await tester.pumpAndSettle();
     await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)).first, 'Китоби санҷишӣ');
     await tester.tap(find.text('Илова').last);
