@@ -74,5 +74,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Меросбарӣ (Inheritance)'), findsOneWidget);
     expect(find.text('Python • мавзӯъ'), findsWidgets);
+    expect(find.text('НАТИҶАИ ҶУСТУҶӮ'), findsNothing);
   });
 }
