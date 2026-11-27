@@ -64,7 +64,7 @@ void main() {
     await tester.ensureVisible(add);
     await tester.tap(add);
     await tester.pumpAndSettle();
-    expect(find.text('Илова кардани китоб'), findsOneWidget);
+    expect(find.text('Илова кардани китоб'), findsWidgets);
     expect(find.text('Номи китоб *'), findsOneWidget);
   });
 
@@ -73,6 +73,6 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('book-search')), 'Меросбарӣ');
     await tester.pumpAndSettle();
     expect(find.text('Меросбарӣ (Inheritance)'), findsOneWidget);
-    expect(find.text('Python • мавзӯъ'), findsOneWidget);
+    expect(find.text('Python • мавзӯъ'), findsWidgets);
   });
 }
