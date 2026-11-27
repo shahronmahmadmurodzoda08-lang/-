@@ -98,38 +98,236 @@ class _LibraryScreenState extends State<LibraryScreen> {
   setState(()=>customBooks.add(saved));
   try{await _saveBooks();}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Китоб илова шуд, аммо сабт нашуд: $e')));}
  }
- @override Widget build(BuildContext context){
- final query=search.trim().toLowerCase();
- final filtered=customBooks.where((item)=>('${item.title} ${item.author} ${item.description}').toLowerCase().contains(query)).toList();
- final pythonMatches=pythonLessons.where((lesson)=>('${lesson.title} ${lesson.group} ${lesson.rule} ${lesson.task}').toLowerCase().contains(query)).toList();
- final cultureMatches=cultureLessons.where((lesson)=>('${lesson.title} ${lesson.group} ${lesson.rule} ${lesson.task}').toLowerCase().contains(query)).toList();
- final isSearching=query.isNotEmpty;
- return Scaffold(backgroundColor:const Color(0xFFF3F1E9),
-  appBar:AppBar(backgroundColor:const Color(0xFFF3F1E9),surfaceTintColor:Colors.transparent,leadingWidth:62,leading:Padding(padding:const EdgeInsets.all(9),child:SvgPicture.asset('assets/books_logo.svg',fit:BoxFit.contain)),title:const Text('BOOKS',style:TextStyle(fontWeight:FontWeight.w900,letterSpacing:2,color:green)),actions:[IconButton(tooltip:'Илова кардани китоб',onPressed:addBook,icon:const Icon(Icons.add_circle_outline,color:green,size:28))]),
-  body:CustomScrollView(slivers:[SliverPadding(padding:const EdgeInsets.fromLTRB(18,8,18,24),sliver:SliverList(delegate:SliverChildListDelegate([
-   Container(padding:const EdgeInsets.all(22),decoration:BoxDecoration(gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFF10251D),Color(0xFF315D45)]),borderRadius:BorderRadius.circular(26),boxShadow:[BoxShadow(color:green.withOpacity(.18),blurRadius:18,offset:const Offset(0,8))]),child:Row(children:[Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('КИТОБХОНАИ ДОНИШ',style:TextStyle(color:Colors.white,fontSize:21,fontWeight:FontWeight.w900)),const SizedBox(height:8),const Text('Ҷаҳони дониш — дар як ҷо',style:TextStyle(color:Colors.white70,fontSize:13)),const SizedBox(height:16),Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:8),decoration:BoxDecoration(color:Colors.white.withOpacity(.13),borderRadius:BorderRadius.circular(30)),child:const Text('КИТОБ • ОМӮЗИШ • САНҶИШ',style:TextStyle(color:Color(0xFFF0DCA8),fontSize:10,fontWeight:FontWeight.bold,letterSpacing:1))])),const SizedBox(width:14),Container(width:82,height:94,padding:const EdgeInsets.all(7),decoration:BoxDecoration(color:Colors.white.withOpacity(.10),borderRadius:BorderRadius.circular(18)),child:SvgPicture.asset('assets/books_logo.svg',fit:BoxFit.contain))]))),
-   const SizedBox(height:22),const Text('Ҷустуҷӯ',style:TextStyle(fontSize:20,fontWeight:FontWeight.w900,color:Color(0xFF1D3027))),const SizedBox(height:9),
-   TextField(key:const ValueKey('book-search'),onChanged:(value)=>setState(()=>search=value),decoration:InputDecoration(prefixIcon:const Icon(Icons.search,color:green),suffixIcon:isSearching?IconButton(onPressed:()=>setState(()=>search=''),icon:const Icon(Icons.close)):const Icon(Icons.tune,color:green),hintText:'Номи китоб ё мавзӯъро навис...',filled:true,fillColor:Colors.white,contentPadding:const EdgeInsets.symmetric(vertical:17,horizontal:16),border:OutlineInputBorder(borderRadius:BorderRadius.circular(17),borderSide:BorderSide.none),enabledBorder:OutlineInputBorder(borderRadius:BorderRadius.circular(17),borderSide:BorderSide(color:Colors.black.withOpacity(.05))),focusedBorder:OutlineInputBorder(borderRadius:BorderRadius.circular(17),borderSide:const BorderSide(color:green,width:1.5)))),
-   if(isSearching)...[const SizedBox(height:20),_sectionHeading('НАТИҶАИ ҶУСТУҶӮ',Icons.manage_search),
-    if(pythonMatches.isEmpty&&cultureMatches.isEmpty&&filtered.isEmpty)const Padding(padding:EdgeInsets.all(18),child:Text('Ҳеҷ натиҷа ёфт нашуд. Калимаи дигарро санҷ.',textAlign:TextAlign.center)),
-    ...pythonMatches.map((lesson)=>_SearchResult(title:lesson.title,subtitle:'Python • ${lesson.group}',icon:Icons.code,onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>LessonDetail(lesson:lesson))))),
-    ...cultureMatches.map((lesson)=>_SearchResult(title:lesson.title,subtitle:'Фарҳангшиносӣ • ${lesson.group}',icon:Icons.menu_book,onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>LessonDetail(lesson:lesson))))),
-    ...filtered.map((item)=>_SearchResult(title:item.title,subtitle:item.kind,icon:Icons.library_books,onTap:item.filePath==null?null:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>PdfReader(path:item.filePath!,title:item.title))))),
-   ] else ...[const SizedBox(height:23),_sectionHeading('КИТОБҲОИ АСОСӢ',Icons.auto_stories),const SizedBox(height:10),
-    _BookFeatureCard(title:'Фарҳангшиносӣ',subtitle:'Китоби асосӣ',detail:'251 саҳифа • хондани саҳифа ба саҳифа',icon:Icons.account_balance,tag:'251 САҲИФА',tone:const Color(0xFF8D633B),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const CultureReader()))),
-    const SizedBox(height:12),_BookFeatureCard(title:'Python — аз асос то ООП',subtitle:'Курси омӯзишӣ',detail:'Дарс • мисол • машқ • ООП',icon:Icons.code,tag:'PYTHON',tone:green,onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const LessonList(title:'Python — аз асос то ООП',lessons:pythonLessons)))),
-    const SizedBox(height:23),_sectionHeading('ОМӮЗИШ ВА САНҶИШ',Icons.school),const SizedBox(height:10),
-    _ActionCard(icon:Icons.quiz,title:'Тестҳо ва имтиҳонҳо',subtitle:'Фанро интихоб кун ва дониши худро бисанҷ',onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const QuizCatalogScreen()))),
-    const SizedBox(height:9),_ActionCard(icon:Icons.add_box_outlined,title:'Илова кардани китоби нав',subtitle:'PDF ё китоби шахсиро аз телефон ворид кун',onTap:addBook),
-    if(customBooks.isNotEmpty)...[const SizedBox(height:23),_sectionHeading('КИТОБҲОИ МАН (${customBooks.length})',Icons.bookmarks_outlined),const SizedBox(height:10),
-     ...customBooks.map((item)=>Card(elevation:0,color:Colors.white,margin:const EdgeInsets.only(bottom:9),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(17),side:BorderSide(color:Colors.black.withOpacity(.045))),child:ListTile(contentPadding:const EdgeInsets.symmetric(horizontal:15,vertical:8),leading:Container(width:52,height:64,decoration:BoxDecoration(color:const Color(0xFFE9E4D7),borderRadius:BorderRadius.circular(10)),child:Icon(item.kind=='PDF'?Icons.picture_as_pdf:Icons.menu_book,color:green,size:29)),title:Text(item.title,style:const TextStyle(fontWeight:FontWeight.w800)),subtitle:Text([if(item.author.isNotEmpty)item.author,item.kind].join(' • ')),trailing:const Icon(Icons.arrow_forward_ios,size:16,color:green),onTap:item.filePath==null?null:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>PdfReader(path:item.filePath!,title:item.title))))),
+ @override
+ Widget build(BuildContext context) {
+  final query = search.trim().toLowerCase();
+  final filtered = customBooks.where((item) =>
+   ('${item.title} ${item.author} ${item.description}').toLowerCase().contains(query)).toList();
+  final pythonMatches = pythonLessons.where((lesson) =>
+   ('${lesson.title} ${lesson.group} ${lesson.rule} ${lesson.task}').toLowerCase().contains(query)).toList();
+  final cultureMatches = cultureLessons.where((lesson) =>
+   ('${lesson.title} ${lesson.group} ${lesson.rule} ${lesson.task}').toLowerCase().contains(query)).toList();
+  final isSearching = query.isNotEmpty;
+
+  return Scaffold(
+   backgroundColor: const Color(0xFFF3F1E9),
+   appBar: AppBar(
+    backgroundColor: const Color(0xFFF3F1E9),
+    surfaceTintColor: Colors.transparent,
+    leadingWidth: 62,
+    leading: Padding(
+     padding: const EdgeInsets.all(9),
+     child: SvgPicture.asset('assets/books_logo.svg', fit: BoxFit.contain),
+    ),
+    title: const Text('BOOKS', style: TextStyle(
+     fontWeight: FontWeight.w900, letterSpacing: 2, color: green,
+    )),
+    actions: [
+     IconButton(
+      tooltip: 'Илова кардани китоб',
+      onPressed: addBook,
+      icon: const Icon(Icons.add_circle_outline, color: green, size: 28),
+     ),
     ],
-   ],
-   const SizedBox(height:8),Center(child:Text('BOOKS • Китобхона ва омӯзиш',style:TextStyle(color:Colors.black.withOpacity(.42),fontSize:11,letterSpacing:.5))),
-  ]))),]),
- );
+   ),
+   body: CustomScrollView(
+    slivers: [
+     SliverPadding(
+      padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+      sliver: SliverList(
+       delegate: SliverChildListDelegate([
+        Container(
+         padding: const EdgeInsets.all(22),
+         decoration: BoxDecoration(
+          gradient: const LinearGradient(
+           begin: Alignment.topLeft,
+           end: Alignment.bottomRight,
+           colors: [Color(0xFF10251D), Color(0xFF315D45)],
+          ),
+          borderRadius: BorderRadius.circular(26),
+          boxShadow: [
+           BoxShadow(color: green.withOpacity(.18), blurRadius: 18, offset: const Offset(0, 8)),
+          ],
+         ),
+         child: Row(
+          children: [
+           Expanded(
+            child: Column(
+             crossAxisAlignment: CrossAxisAlignment.start,
+             children: [
+              const Text('КИТОБХОНАИ ДОНИШ', style: TextStyle(
+               color: Colors.white, fontSize: 21, fontWeight: FontWeight.w900,
+              )),
+              const SizedBox(height: 8),
+              const Text('Ҷаҳони дониш — дар як ҷо', style: TextStyle(color: Colors.white70, fontSize: 13)),
+              const SizedBox(height: 16),
+              Container(
+               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+               decoration: BoxDecoration(color: Colors.white.withOpacity(.13), borderRadius: BorderRadius.circular(30)),
+               child: const Text('КИТОБ • ОМӮЗИШ • САНҶИШ', style: TextStyle(
+                color: Color(0xFFF0DCA8), fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1,
+               )),
+              ),
+             ],
+            ),
+           ),
+           const SizedBox(width: 14),
+           Container(
+            width: 82, height: 94, padding: const EdgeInsets.all(7),
+            decoration: BoxDecoration(color: Colors.white.withOpacity(.10), borderRadius: BorderRadius.circular(18)),
+            child: SvgPicture.asset('assets/books_logo.svg', fit: BoxFit.contain),
+           ),
+          ],
+         ),
+        ),
+        const SizedBox(height: 22),
+        const Text('Ҷустуҷӯ', style: TextStyle(
+         fontSize: 20, fontWeight: FontWeight.w900, color: Color(0xFF1D3027),
+        )),
+        const SizedBox(height: 9),
+        TextField(
+         key: const ValueKey('book-search'),
+         onChanged: (value) => setState(() => search = value),
+         decoration: InputDecoration(
+          prefixIcon: const Icon(Icons.search, color: green),
+          suffixIcon: isSearching
+           ? IconButton(onPressed: () => setState(() => search = ''), icon: const Icon(Icons.close))
+           : const Icon(Icons.tune, color: green),
+          hintText: 'Номи китоб ё мавзӯъро навис...',
+          filled: true,
+          fillColor: Colors.white,
+          contentPadding: const EdgeInsets.symmetric(vertical: 17, horizontal: 16),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(17), borderSide: BorderSide.none),
+          enabledBorder: OutlineInputBorder(
+           borderRadius: BorderRadius.circular(17),
+           borderSide: BorderSide(color: Colors.black.withOpacity(.05)),
+          ),
+          focusedBorder: OutlineInputBorder(
+           borderRadius: BorderRadius.circular(17),
+           borderSide: const BorderSide(color: green, width: 1.5),
+          ),
+         ),
+        ),
+        if (isSearching) ...[
+         const SizedBox(height: 20),
+         _sectionHeading('НАТИҶАИ ҶУСТУҶӮ', Icons.manage_search),
+         if (pythonMatches.isEmpty && cultureMatches.isEmpty && filtered.isEmpty)
+          const Padding(
+           padding: EdgeInsets.all(18),
+           child: Text('Ҳеҷ натиҷа ёфт нашуд. Калимаи дигарро санҷ.', textAlign: TextAlign.center),
+          ),
+         ...pythonMatches.map((lesson) => _SearchResult(
+          title: lesson.title,
+          subtitle: 'Python • ${lesson.group}',
+          icon: Icons.code,
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LessonDetail(lesson: lesson))),
+         )),
+         ...cultureMatches.map((lesson) => _SearchResult(
+          title: lesson.title,
+          subtitle: 'Фарҳангшиносӣ • ${lesson.group}',
+          icon: Icons.menu_book,
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LessonDetail(lesson: lesson))),
+         )),
+         ...filtered.map((item) => _SearchResult(
+          title: item.title,
+          subtitle: item.kind,
+          icon: Icons.library_books,
+          onTap: item.filePath == null
+           ? null
+           : () => Navigator.push(context, MaterialPageRoute(builder: (_) => PdfReader(path: item.filePath!, title: item.title))),
+         )),
+        ] else ...[
+         const SizedBox(height: 23),
+         _sectionHeading('КИТОБҲОИ АСОСӢ', Icons.auto_stories),
+         const SizedBox(height: 10),
+         _BookFeatureCard(
+          title: 'Фарҳангшиносӣ',
+          subtitle: 'Китоби асосӣ',
+          detail: '251 саҳифа • хондани саҳифа ба саҳифа',
+          icon: Icons.account_balance,
+          tag: '251 САҲИФА',
+          tone: const Color(0xFF8D633B),
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CultureReader())),
+         ),
+         const SizedBox(height: 12),
+         _BookFeatureCard(
+          title: 'Python — аз асос то ООП',
+          subtitle: 'Курси омӯзишӣ',
+          detail: 'Дарс • мисол • машқ • ООП',
+          icon: Icons.code,
+          tag: 'PYTHON',
+          tone: green,
+          onTap: () => Navigator.push(context, MaterialPageRoute(
+           builder: (_) => const LessonList(title: 'Python — аз асос то ООП', lessons: pythonLessons),
+          )),
+         ),
+         const SizedBox(height: 23),
+         _sectionHeading('ОМӮЗИШ ВА САНҶИШ', Icons.school),
+         const SizedBox(height: 10),
+         _ActionCard(
+          icon: Icons.quiz,
+          title: 'Тестҳо ва имтиҳонҳо',
+          subtitle: 'Фанро интихоб кун ва дониши худро бисанҷ',
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const QuizCatalogScreen())),
+         ),
+         const SizedBox(height: 9),
+         _ActionCard(
+          icon: Icons.add_box_outlined,
+          title: 'Илова кардани китоби нав',
+          subtitle: 'PDF ё китоби шахсиро аз телефон ворид кун',
+          onTap: addBook,
+         ),
+         if (customBooks.isNotEmpty) ...[
+          const SizedBox(height: 23),
+          _sectionHeading('КИТОБҲОИ МАН (${customBooks.length})', Icons.bookmarks_outlined),
+          const SizedBox(height: 10),
+          ...customBooks.map((item) => Card(
+           elevation: 0,
+           color: Colors.white,
+           margin: const EdgeInsets.only(bottom: 9),
+           shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(17),
+            side: BorderSide(color: Colors.black.withOpacity(.045)),
+           ),
+           child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+            leading: Container(
+             width: 52, height: 64,
+             decoration: BoxDecoration(color: const Color(0xFFE9E4D7), borderRadius: BorderRadius.circular(10)),
+             child: Icon(item.kind == 'PDF' ? Icons.picture_as_pdf : Icons.menu_book, color: green, size: 29),
+            ),
+            title: Text(item.title, style: const TextStyle(fontWeight: FontWeight.w800)),
+            subtitle: Text([if (item.author.isNotEmpty) item.author, item.kind].join(' • ')),
+            trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: green),
+            onTap: item.filePath == null
+             ? null
+             : () => Navigator.push(context, MaterialPageRoute(builder: (_) => PdfReader(path: item.filePath!, title: item.title))),
+           ),
+          )),
+         ],
+        ],
+        const SizedBox(height: 8),
+        Center(
+         child: Text('BOOKS • Китобхона ва омӯзиш', style: TextStyle(
+          color: Colors.black.withOpacity(.42), fontSize: 11, letterSpacing: .5,
+         )),
+        ),
+       ]),
+      ),
+     ),
+    ],
+   ),
+  );
  }
- Widget _sectionHeading(String title,IconData icon)=>Row(children:[Icon(icon,color:green,size:20),const SizedBox(width:8),Text(title,style:const TextStyle(color:green,fontSize:13,fontWeight:FontWeight.w900,letterSpacing:.7))]);
+
+ Widget _sectionHeading(String title, IconData icon) => Row(
+  children: [
+   Icon(icon, color: green, size: 20),
+   const SizedBox(width: 8),
+   Text(title, style: const TextStyle(color: green, fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: .7)),
+  ],
+ );
+
 }
 class _SearchResult extends StatelessWidget {
  final String title,subtitle;final IconData icon;final VoidCallback? onTap;
